@@ -66,6 +66,9 @@
 
     .links { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: .75rem; }
     footer { margin-top: 4rem; font-size: .8rem; color: var(--muted); }
+    figure { margin-top: 1.5rem; }
+    #fir { display: block; width: 100%; height: 120px; }
+    figcaption { font-size: .75rem; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -77,6 +80,10 @@
 
     <section>
       <p>Focused on PCIe, SerDes, FPGA, and Digital Signal Processing.</p>
+      <figure>
+        <canvas id="fir" role="img" aria-label="Animation of a noisy signal passing through a low-pass FIR filter"></canvas>
+        <figcaption>31-tap low-pass FIR filter: noisy input (top), filtered output (bottom)</figcaption>
+      </figure>
     </section>
 
     <section>
@@ -149,6 +156,56 @@
     });
 
     document.getElementById('year').textContent = new Date().getFullYear();
+    // FIR filter animation
+    const canvas = document.getElementById('fir');
+    const ctx = canvas.getContext('2d');
+
+    // 31-tap Hamming-windowed sinc low-pass, cutoff 0.05 x sample rate
+    const N = 31, mid = (N - 1) / 2, fc = 0.05;
+    const h = Array.from({ length: N }, (_, k) => {
+      const m = k - mid;
+      const sinc = m === 0 ? 2 * fc : Math.sin(2 * Math.PI * fc * m) / (Math.PI * m);
+      return sinc * (0.54 - 0.46 * Math.cos(2 * Math.PI * k / (N - 1)));
+    });
+    const gain = h.reduce((a, b) => a + b);
+
+    // Input: a slow sine (kept) plus two fast ones (removed)
+    const x = n => Math.sin(2 * Math.PI * n / 80)
+      + 0.35 * Math.sin(2 * Math.PI * 0.23 * n)
+      + 0.2 * Math.sin(2 * Math.PI * 0.37 * n);
+    // Output: the convolution, shifted to cancel the filter delay
+    const y = n => h.reduce((sum, c, k) => sum + c * x(n + mid - k), 0) / gain;
+
+    function trace(signal, start, centre, color, width) {
+      const w = canvas.clientWidth;
+      ctx.beginPath();
+      for (let px = 0; px <= w; px += 2) {
+        const py = centre - signal(start + px / 2.5) * 18;
+        px ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+    function draw(time) {
+      const scale = devicePixelRatio || 1;
+      const w = canvas.clientWidth, ht = canvas.clientHeight;
+      if (canvas.width !== Math.round(w * scale)) {
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(ht * scale);
+      }
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.clearRect(0, 0, w, ht);
+      const styles = getComputedStyle(document.documentElement);
+      const start = still.matches ? 0 : time / 50;
+      trace(x, start, 32, styles.getPropertyValue('--muted'), 1);
+      trace(y, start, 90, styles.getPropertyValue('--text'), 1.75);
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
   </script>
 </body>
 </html>
