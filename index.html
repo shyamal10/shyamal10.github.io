@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shyamal Singh</title>
+  <meta name="description" content="Shyamal Singh, Focused on high-speed I/O, PCIe, SerDes, FPGA, and Digital Signal Processing.">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #fbfbf9;
+      --text: #1b1b19;
+      --muted: #6b6b65;
+      --line: #e4e4de;
+      --hover: #f0f0ea;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e0e0d;
+        --text: #ededE8;
+        --muted: #94948c;
+        --line: #272724;
+        --hover: #1a1a18;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    main { max-width: 36rem; margin: 0 auto; padding: 6rem 1.5rem 4rem; }
+    h1 { font-size: 1.25rem; font-weight: 600; }
+    h2 { font-size: .875rem; font-weight: 500; color: var(--muted); margin-bottom: .75rem; }
+    section { margin-top: 3rem; }
+    .muted { color: var(--muted); }
+    a { color: inherit; text-decoration-color: var(--line); text-underline-offset: 3px; }
+    a:hover { text-decoration-color: currentColor; }
+    a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+    ul { list-style: none; }
+    .rows li {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .75rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .rows li span:last-child { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .rows p { color: var(--muted); font-size: .9rem; }
+
+    .email { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+    button {
+      font: inherit;
+      font-size: .8rem;
+      min-width: 5.5rem;
+      padding: .2rem .7rem;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { color: var(--text); background: var(--hover); }
+
+    .links { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: .75rem; }
+    footer { margin-top: 4rem; font-size: .8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Shyamal Singh</h1>
+      <p class="muted">Hardware Engineer</p>
+    </header>
+
+    <section>
+      <p>I'm a hardware engineer specializing in PCI Express compliance validation. My work spans validation software, protocol debug and board design.</p>
+    </section>
+
+    <section>
+      <h2>Currently</h2>
+      <p>Setting standards for PCIe Configuration Space. Co-authored PCIe 6.x and 7.x Configuration Space Test Specifications.</p>
+    </section>
+
+    <section>
+      <h2>Experience</h2>
+      <ul class="rows">
+        <li>
+          <div>Embedded Engineering Intern, Eaton<p>embedded systems for power system.</p></div>
+          <span>2023</span>
+        </li>
+        <li>
+          <div>Hardware Platform Architecture Intern, Ampere Computing<p>Silicon validation board thermal testing.</p></div>
+          <span>2022</span>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      <ul class="rows">
+        <li>
+          <div>M.S. Electrical &amp; Computer Engineering<p>Georgia Institute of Technology (Online)</p></div>
+          <span>Expected 2028</span>
+        </li>
+        <li>
+          <div>B.S. Electrical Engineering<p>Portland State University · GPA 3.89</p></div>
+          <span>2019 – 2023</span>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Skills</h2>
+      <ul class="rows">
+        <li><div>Protocols<p>PCI Express (Configuration Space, LTSSM, TLPs), SerDes, SPI</p></div></li>
+        <li><div>Programming<p>C, C++, Python, SystemVerilog, MATLAB, Bash</p></div></li>
+        <li><div>Hardware<p>FPGA (Xilinx Artix-7), PCB design, STM32/ARM Cortex-M3, protocol analyzers, DSP</p></div></li>
+        <li><div>Software &amp; tools<p>Linux kernel drivers, QEMU, GitLab CI/CD, Git, Docker, CMake, Vivado, Visual Studio, Jira</p></div></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Contact</h2>
+      <div class="email">
+        <a id="email" href="mailto:shyamal.p.singh@gmail.com">shyamal.p.singh@gmail.com</a>
+        <button id="copy" type="button" aria-live="polite">Copy</button>
+      </div>
+      <div class="links">
+        <a href="https://github.com/shyamal10">GitHub</a>
+        <a href="https://linkedin.com/in/shyamal-singh">LinkedIn</a>
+      </div>
+    </section>
+
+    <footer>© <span id="year">2026</span> Shyamal Singh</footer>
+  </main>
+
+  <script>
+    const button = document.getElementById('copy');
+    const link = document.getElementById('email');
+    let timer;
+
+    button.addEventListener('click', async () => {
+      const email = link.getAttribute('href').replace('mailto:', '');
+      try {
+        await navigator.clipboard.writeText(email);
+        button.textContent = 'Copied ✓';
+      } catch {
+        // Clipboard blocked: select the address so it can be copied by hand
+        getSelection().selectAllChildren(link);
+        button.textContent = 'Selected';
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+    });
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
